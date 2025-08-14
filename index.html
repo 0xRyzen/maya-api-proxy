@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Maya Product Preview</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; }
+    h1 { color: #333; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+    th, td { padding: 10px; border: 1px solid #ddd; }
+    th { background: #222; color: white; }
+    tr:nth-child(even) { background: #f9f9f9; }
+    input, select { padding: 5px; margin: 5px; }
+  </style>
+</head>
+<body>
+
+<h1>Maya Mobile Products Preview</h1>
+
+<div>
+  <label>Region:</label>
+  <select id="region">
+    <option value="">--Select--</option>
+    <option value="europe">Europe</option>
+    <option value="apac">APAC</option>
+    <option value="latam">LATAM</option>
+    <option value="caribbean">Caribbean</option>
+    <option value="mena">MENA</option>
+    <option value="balkans">Balkans</option>
+    <option value="caucasus">Caucasus</option>
+  </select>
+
+  <label>Country (ISO2):</label>
+  <input type="text" id="country" placeholder="us, fr, ca">
+
+  <button onclick="loadProducts()">Load Products</button>
+</div>
+
+<table id="productsTable" style="display:none;">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Data</th>
+      <th>Validity</th>
+      <th>Wholesale USD</th>
+      <th>RRP USD</th>
+      <th>Countries Enabled</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+async function loadProducts() {
+  const region = document.getElementById('region').value;
+  const country = document.getElementById('country').value;
+  
+  const params = new URLSearchParams();
+  if (region) params.set('region', region);
+  if (country) params.set('country', country);
+
+  const res = await fetch(`http://localhost:3000/products?${params}`);
+  const data = await res.json();
+  
+  if (!data.products) {
+    alert('No products found or error occurred.');
+    return;
+  }
+
+  const table = document.getElementById('productsTable');
+  const tbody = table.querySelector('tbody');
+  tbody.innerHTML = '';
+
+  data.products.forEach(p => {
+    const row = `<tr>
+      <td>${p.name}</td>
+      <td>${p.data_quota_mb} MB</td>
+      <td>${p.validity_days} days</td>
+      <td>${p.wholesale_price_usd}</td>
+      <td>${p.rrp_usd || '-'}</td>
+      <td>${p.countries_enabled.join(', ')}</td>
+    </tr>`;
+    tbody.innerHTML += row;
+  });
+
+  table.style.display = 'table';
+}
+</script>
+
+</body>
+</html>
